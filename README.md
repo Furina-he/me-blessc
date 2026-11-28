@@ -8,18 +8,20 @@ Built with **Astro + Tailwind CSS v4 + MDX** and deployed as static assets on Cl
 
 ```bash
 pnpm install
-pnpm dev       # Start local dev server
-pnpm sync      # Refresh live GitHub stars into src/data/github-stats.json
-pnpm check     # Run Astro / TypeScript diagnostics
-pnpm build     # Build static site into dist/
-pnpm preview   # Preview production build locally
+pnpm dev         # Start local dev server
+pnpm sync        # Refresh live GitHub stars into src/data/github-stats.json
+pnpm check       # Run Astro / TypeScript diagnostics
+pnpm build       # Build static site into dist/
+pnpm preview     # Preview production build locally
+pnpm cf:prepare  # Build & prepare .cloudflare/output for `cf deploy --prebuilt`
 ```
 
-## Updating Content
+## Updating Content & Deploying
 
-- **Sync GitHub stars**: run `pnpm sync` (also scheduled daily via `.github/workflows/sync-stats.yml`).
+- **Sync GitHub stars**: run `pnpm sync` (a GitHub Actions template is also saved at `docs/sync-stats.workflow.yml`).
 - **Update projects or add a new flagship**: edit `src/data/projects.ts` and place paired dark/light media under `public/media/<project>/`.
 - **Publish a new bilingual engineering note**: add `src/content/writing/zh-<slug>.mdx` and `src/content/writing/en-<slug>.mdx` sharing the same `slugKey`.
+- **Deploy to `me.blessc.com`**: run `pnpm cf:prepare` then `cf deploy --prebuilt` (or connect `Furina-he/me-blessc` directly in Cloudflare Workers Builds using `wrangler.jsonc`).
 
 ## License
 

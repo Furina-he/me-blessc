@@ -3,6 +3,7 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+.cloudflare/
 
 # Environment & OS
 .env

@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "sync": "node scripts/sync-github.mjs"
+    "sync": "node scripts/sync-github.mjs",
+    "cf:prepare": "pnpm build && node scripts/prepare-cf.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.0",
