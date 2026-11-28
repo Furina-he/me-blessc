@@ -1,0 +1,51 @@
+---
+title: "灵魂、肉体与声音解耦：多进程 Electron 桌面 AI 伙伴的架构权衡"
+description: "拆解 OpenPet 的底层设计：如何用 packages/protocol 统一跨进程 Zod 契约、实现 VRM / Live2D / 2D 帧动画热切换、构建流式行为解析双轨与 Obsidian 兼容长期记忆库。"
+lang: "zh"
+slugKey: "openpet-soul-body-voice"
+publishedAt: "2026-09-27"
+readingMinutes: 7
+projectSlug: "openpet"
+projectLabel: "OpenPet"
+tags: ["Electron", "TypeScript", "Three-VRM", "Architecture"]
+---
+
+大多数桌面 AI 工具只是把网页聊天框包进客户端，而传统桌宠又缺少记忆、工具调用与多模型能力。做 **OpenPet** 时，我从第一天起就确定了一条核心模型：
+
+> **一个桌面 AI 角色 = 灵魂（怎么说话与记忆）+ 肉体（怎么呈现在桌面与做出动作）+ 声音（怎么朗读与交互）。**
+
+听起来很感性，但在工程落地上，这决定了整个仓库的进程边界、数据格式与插件生态能不能长期演进。
+
+## 单一真源：`packages/protocol` 管住三套协议
+
+在多窗口、多 Worker 的 Electron 应用里，最容易腐化的是各进程之间隐式约定的消息格式。OpenPet 将所有跨边界定义收口在 `packages/protocol`，全部使用 Zod schema 描述并导出共享类型：
+
+1. **本地 IPC 协议**：Renderer 与 Main 之间采用 JSON-RPC 2.0，经 Preload 的 `contextBridge` 仅暴露 `window.openpet.rpc` 与事件订阅，所有 Renderer 严格开启 `sandbox` 与 `contextIsolation`。
+2. **LLM 流式行为协议**：规定模型行内输出的 `<emo />`、`<act />`、`<wait />` 与 intent header 语法。
+3. **生态分发格式**：明确 `.dspack` 完整角色包、`.dssoul` 灵魂包与 `.dsbody` 形象包的字段切分线。
+
+正因为“灵魂与肉体的切分线”写死在 protocol 常量里，用户可以在 **VRM 3D（three-vrm）、Live2D 与 2D 逐帧图集（Pixi）** 三类渲染后端之间一键更换形象——换肉体不换 `characterId`，历史会话、人设锚点与长期记忆全部原地保留。
+
+## 一条消息的双轨流水线
+
+当用户在透明聊天浮层、Hub 管理窗或 QQ / Telegram IM 通道发来一句话时，主进程 `ChatService` 会并行驱动一条低延迟链路：
+
+- **上下文并行组装**：`ContextPipeline` 并行检索本地 SQLite WAL 知识库向量、Markdown 记忆 wiki、世界设定与会话摘要，合并为当轮 system prompt。
+- **流式双轨解析**：隔离在 `worker_threads` 中的 Provider Worker 持续回传 token 块；干净文本流式进入聊天气泡，同时 `BehaviorParser` 增量截获 `<emo/>` 与 `<act/>` 标签，实时向透明角色窗口广播表情、动作、视线与停顿事件——文字还没说完，桌上的角色已经做出反应。
+- **工具授权与回灌**：当模型触发 MCP 工具（如查询天气或检索本地资料），调用先过 MCP Manager 授权门，在独立 stdio/SSE 子进程中执行，再将参数、状态与结果透明回灌到对话流。
+
+## 薄主进程与隔离执行：把崩溃和密钥挡在边界外
+
+桌面伴侣往往一开就是一整天，单个 LLM 适配器异常或社区插件报错绝不能拖垮主窗口。OpenPet 保持 Main 进程职责精简（路由、窗口编排、SQLite 单连接），将重任务全部隔离出去：
+
+- **Provider Worker**（`worker_threads`）：封装 OpenAI / Anthropic / Gemini / Ollama 流式适配，崩溃由监督者按指数退避自动拉起；
+- **插件 Worker**：每个桌面插件独占独立线程并走显式权限确认，且主进程凭据与密钥永不传入插件 Worker；
+- **角色窗口作为哑播放器**：只负责透明置顶、alpha 命中穿透与动作渲染，不持有业务状态。
+
+## 为什么把长期记忆做成 Obsidian 兼容的 Markdown Wiki
+
+很多 AI 记忆方案把事实藏在黑盒向量表里，用户既看不见角色记住了什么，也改不了它记错的细节。
+
+OpenPet 将用户档案（跨角色共享）与关系经历（按角色隔离）落盘为人类可读可编辑的 Markdown 记忆库，配合 SQLite 索引与双链图谱——**文件夹本身就是一个标准的 Obsidian 仓库**。每条记忆都能追溯到出自哪次对话，整理进度持久化落库，哪怕强退也不会丢失。
+
+把“陪伴感”拆解成可验证的协议、进程隔离与透明数据格式，这正是 OpenPet 最有意思的工程挑战。

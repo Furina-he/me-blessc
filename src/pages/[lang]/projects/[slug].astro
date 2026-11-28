@@ -1,0 +1,306 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icons from '../../../components/Icons.astro';
+import { LANGUAGES, uiCopy, type Lang } from '../../../data/i18n';
+import { FLAGSHIP_PROJECTS, getProjectBySlug, type ProjectSlug } from '../../../data/projects';
+
+export function getStaticPaths() {
+  const paths: Array<{ params: { lang: Lang; slug: ProjectSlug } }> = [];
+  for (const lang of LANGUAGES) {
+    for (const project of FLAGSHIP_PROJECTS) {
+      paths.push({ params: { lang, slug: project.slug } });
+    }
+  }
+  return paths;
+}
+
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug as ProjectSlug;
+const project = getProjectBySlug(slug)!;
+const copy = uiCopy[lang].projectPage;
+const writingCopy = uiCopy[lang].writing;
+
+const currentIndex = FLAGSHIP_PROJECTS.findIndex((p) => p.slug === slug);
+const nextProject = FLAGSHIP_PROJECTS[(currentIndex + 1) % FLAGSHIP_PROJECTS.length];
+
+const relatedPosts = await getCollection(
+  'writing',
+  (entry) => entry.data.lang === lang && entry.data.projectSlug === slug
+);
+const relatedPost = relatedPosts[0];
+---
+
+<BaseLayout lang={lang} title={project.name} description={project.tagline[lang]}>
+  <article class="mx-auto max-w-[1040px] px-5 pt-14 sm:px-8 sm:pt-20">
+    <!-- Back Link -->
+    <a
+      href={`/${lang}/#flagships`}
+      class="inline-flex items-center gap-1.5 text-[13.5px] text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]"
+    >
+      <Icons name="arrow-left" class="h-3.5 w-3.5" />
+      <span>{copy.backHome}</span>
+    </a>
+
+    <!-- Case Study Header (zero version badges) -->
+    <header class="mt-8 space-y-6 border-b border-[var(--border-subtle)] pb-10">
+      <div class="flex flex-wrap items-center gap-3">
+        <span
+          class="h-3 w-3 rounded-full"
+          style={`background-color: ${project.accentVar};`}
+          aria-hidden="true"
+        />
+        <h1 class="text-[36px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
+          {project.name}
+        </h1>
+        <span class="inline-flex items-center gap-1.5 font-mono text-[13px] text-[var(--text-secondary)] tabular">
+          <Icons name="star" class="h-3.5 w-3.5" />
+          {project.stars}
+        </span>
+        <span class="font-mono text-[12.5px] text-[var(--text-muted)]">{project.license}</span>
+      </div>
+
+      <p class="max-w-3xl text-[19px] leading-relaxed text-[var(--text-strong)] sm:text-[21px]">
+        {project.tagline[lang]}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-luminous rounded-lg px-5 py-2.5 text-[14px] no-underline"
+        >
+          <span>{copy.liveSite}</span>
+          <span class="font-mono text-[12px] opacity-75">{project.liveDomain}</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+        </a>
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-obsidian rounded-lg px-5 py-2.5 text-[14px] no-underline"
+        >
+          <Icons name="github" class="h-4 w-4" />
+          <span>{copy.github}</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        {project.stack.map((tech) => (
+          <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--text-strong)]">
+            {tech}
+          </span>
+        ))}
+      </div>
+    </header>
+
+    <!-- Single-Bezel Aspect-Native Gallery (Dual Light/Dark) -->
+    <section
+      class="stage-spotlight mt-12"
+      aria-label={copy.galleryTitle}
+      data-case-gallery
+    >
+      <div class={`stage-glow-layer stage-glow-${project.slug}`} data-glow-active="true" aria-hidden="true" />
+      <div class="obsidian-frame relative z-10 overflow-hidden rounded-[20px]">
+        <div class="surface-chrome flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <h2 class="text-[14px] font-medium text-[var(--text-strong)]">{copy.galleryTitle}</h2>
+          <div role="tablist" class="flex flex-wrap items-center gap-1.5">
+            {project.gallery.map((media, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-case-trigger={media.id}
+                class={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[12.5px] font-medium transition-colors ${
+                  idx === 0 ? 'tab-active' : 'tab-idle'
+                }`}
+              >
+                {media.kind === 'gif' && <Icons name="play" class="h-3 w-3" />}
+                <span>{media.label[lang]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="surface-media p-4 sm:p-6">
+          {project.gallery.map((media, idx) => (
+            <figure data-case-pane={media.id} hidden={idx !== 0} class="m-0 space-y-3">
+              <div class="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[10px] p-1 sm:p-2">
+                {media.lightSrc ? (
+                  <>
+                    <img
+                      src={media.src}
+                      alt={media.alt[lang]}
+                      width="1280"
+                      height="800"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      class="media-dark max-h-full max-w-full rounded-[8px] object-contain"
+                    />
+                    <img
+                      src={media.lightSrc}
+                      alt={media.alt[lang]}
+                      width="1280"
+                      height="800"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      class={`media-light max-h-full max-w-full rounded-[8px] object-contain ${
+                        media.kind === 'screenshot' ? 'border border-[var(--border-subtle)]' : ''
+                      }`}
+                    />
+                  </>
+                ) : (
+                  <img
+                    src={media.src}
+                    alt={media.alt[lang]}
+                    width="1280"
+                    height="800"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    class={`max-h-full max-w-full rounded-[8px] object-contain ${
+                      project.slug === 'openpet' && media.kind === 'screenshot'
+                        ? 'openpet-tone border border-[var(--border-subtle)]'
+                        : ''
+                    }`}
+                  />
+                )}
+              </div>
+              <figcaption class="text-[13px] text-[var(--text-muted)]">{media.alt[lang]}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Built -->
+    <section class="mt-20 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <h2 class="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+        {copy.whyBuilt}
+      </h2>
+      <div class="max-w-[66ch] space-y-5 text-[16px] leading-[1.82] text-[var(--text-prose)]">
+        {project.whyBuilt[lang].map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </section>
+
+    <!-- Architecture & Trade-Offs (Asymmetric Hairline Ledger) -->
+    <section class="mt-20 border-t border-[var(--border-subtle)] pt-16">
+      <h2 class="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
+        {copy.architecture}
+      </h2>
+      <div class="mt-8 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+        {project.architecture.map((point) => (
+          <div class="grid gap-4 py-7 lg:grid-cols-[280px_1fr] lg:gap-10">
+            <h3 class="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-[var(--text-primary)]">
+              {point.title[lang]}
+            </h3>
+            <p class="max-w-[66ch] text-[15px] leading-[1.78] text-[var(--text-secondary)]">
+              {point.detail[lang]}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Honest Engineering Boundaries -->
+    <section class="mt-20 border-t border-[var(--border-subtle)] pt-16">
+      <h2 class="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
+        {copy.boundariesTitle}
+      </h2>
+      <div class="obsidian-panel mt-8 overflow-hidden rounded-[16px]">
+        <div class="surface-chrome grid border-b border-[var(--border-subtle)] text-[13px] font-medium text-[var(--text-strong)] md:grid-cols-2">
+          <div class="px-6 py-3.5 md:border-r md:border-[var(--border-subtle)]">{copy.guaranteesCol}</div>
+          <div class="hidden px-6 py-3.5 md:block">{copy.nonClaimsCol}</div>
+        </div>
+        <div class="divide-y divide-[var(--border-subtle)]">
+          {project.boundaries.map((row) => (
+            <div class="grid md:grid-cols-2">
+              <div class="p-6 text-[14.5px] leading-[1.7] text-[var(--text-prose)] md:border-r md:border-[var(--border-subtle)]">
+                <span class="mb-1.5 block text-[12px] font-medium text-[var(--text-muted)] md:hidden">
+                  {copy.guaranteesCol}
+                </span>
+                {row.guarantee[lang]}
+              </div>
+              <div class="border-t border-[var(--border-subtle)] p-6 text-[14.5px] leading-[1.7] text-[var(--text-secondary)] md:border-t-0">
+                <span class="mb-1.5 block text-[12px] font-medium text-[var(--text-muted)] md:hidden">
+                  {copy.nonClaimsCol}
+                </span>
+                {row.nonClaim[lang]}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Related MDX Note & Next Project -->
+    <section class="mt-20 grid gap-5 border-t border-[var(--border-subtle)] pt-14 md:grid-cols-2">
+      {relatedPost && (
+        <a
+          href={`/${lang}/writing/${relatedPost.data.slugKey}/`}
+          class="obsidian-panel group flex flex-col justify-between rounded-[16px] p-6 no-underline transition-colors hover:border-[var(--border-strong)]"
+        >
+          <div class="space-y-2.5">
+            <h3 class="text-[18px] font-semibold leading-snug tracking-[-0.02em] text-[var(--text-primary)]">
+              {relatedPost.data.title}
+            </h3>
+            <p class="text-[14px] leading-relaxed text-[var(--text-secondary)]">
+              {relatedPost.data.description}
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--text-primary)]">
+            <span>{copy.relatedWriting} · {writingCopy.readArticle}</span>
+            <Icons name="arrow-right" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </div>
+        </a>
+      )}
+
+      <a
+        href={`/${lang}/projects/${nextProject.slug}/`}
+        class="obsidian-panel group flex flex-col justify-between rounded-[16px] p-6 no-underline transition-colors hover:border-[var(--border-strong)]"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="h-2.5 w-2.5 rounded-full"
+              style={`background-color: ${nextProject.accentVar};`}
+              aria-hidden="true"
+            />
+            <h3 class="text-[20px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+              {nextProject.name}
+            </h3>
+          </div>
+          <p class="text-[14px] leading-relaxed text-[var(--text-secondary)]">
+            {nextProject.tagline[lang]}
+          </p>
+        </div>
+        <div class="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--text-primary)]">
+          <span>{copy.nextProject}</span>
+          <Icons name="arrow-right" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </div>
+      </a>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-case-gallery]');
+  if (gallery) {
+    const triggers = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-case-trigger]'));
+    const panes = Array.from(gallery.querySelectorAll<HTMLElement>('[data-case-pane]'));
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.caseTrigger;
+        triggers.forEach((t) => {
+          const active = t.dataset.caseTrigger === target;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('tab-active', active);
+          t.classList.toggle('tab-idle', !active);
+        });
+        panes.forEach((pane) => {
+          pane.hidden = pane.dataset.casePane !== target;
+        });
+      });
+    });
+  }
+</script>

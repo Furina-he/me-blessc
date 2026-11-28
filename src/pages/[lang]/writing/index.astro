@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icons from '../../../components/Icons.astro';
+import { LANGUAGES, uiCopy, type Lang } from '../../../data/i18n';
+import { getProjectBySlug } from '../../../data/projects';
+
+export function getStaticPaths() {
+  return LANGUAGES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = uiCopy[lang].writing;
+
+const posts = (await getCollection('writing', (entry) => entry.data.lang === lang)).sort((a, b) =>
+  b.data.publishedAt.localeCompare(a.data.publishedAt)
+);
+---
+
+<BaseLayout lang={lang} title={copy.heading} description={copy.sub}>
+  <section class="mx-auto max-w-[1000px] px-5 pt-16 sm:px-8 sm:pt-24">
+    <div class="max-w-2xl space-y-4">
+      <h1 class="text-[36px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
+        {copy.heading}
+      </h1>
+      <p class="text-[16.5px] leading-relaxed text-[var(--text-secondary)]">
+        {copy.sub}
+      </p>
+    </div>
+
+    <div class="mt-14 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+      {posts.map((post) => {
+        const proj = getProjectBySlug(post.data.projectSlug);
+        return (
+          <a
+            href={`/${lang}/writing/${post.data.slugKey}/`}
+            class="row-interactive group grid gap-4 py-8 no-underline sm:grid-cols-[150px_1fr] sm:gap-8 sm:px-4"
+          >
+            <div class="space-y-2 pt-1 text-[12.5px] text-[var(--text-muted)] tabular">
+              <div class="flex items-center gap-2 font-mono">
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  style={`background-color: ${proj?.accentVar ?? 'var(--accent-cloudlink)'};`}
+                  aria-hidden="true"
+                />
+                <time datetime={post.data.publishedAt}>{post.data.publishedAt}</time>
+              </div>
+              <div>
+                {post.data.readingMinutes} {copy.minRead}
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h2 class="text-[21px] font-semibold leading-snug tracking-[-0.025em] text-[var(--text-primary)] sm:text-[23px]">
+                {post.data.title}
+              </h2>
+              <p class="max-w-2xl text-[15px] leading-[1.72] text-[var(--text-secondary)]">
+                {post.data.description}
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11.5px] text-[var(--text-strong)]">
+                    {post.data.projectLabel}
+                  </span>
+                  {post.data.tags.map((tag) => (
+                    <span class="font-mono text-[11.5px] text-[var(--text-muted)]">#{tag}</span>
+                  ))}
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--text-strong)]">
+                  <span>{copy.readArticle}</span>
+                  <Icons name="arrow-right" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                </span>
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

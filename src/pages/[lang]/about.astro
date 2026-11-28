@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icons from '../../components/Icons.astro';
+import { LANGUAGES, uiCopy, type Lang } from '../../data/i18n';
+import { FLAGSHIP_PROJECTS } from '../../data/projects';
+
+export function getStaticPaths() {
+  return LANGUAGES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = uiCopy[lang].aboutPage;
+const capCopy = uiCopy[lang].capabilities;
+---
+
+<BaseLayout lang={lang} title={copy.title} description={copy.lead}>
+  <section class="mx-auto max-w-[1000px] px-5 pt-16 sm:px-8 sm:pt-24">
+    <div class="max-w-3xl space-y-5 border-b border-[var(--border-subtle)] pb-12">
+      <h1 class="text-[36px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[48px]">
+        {copy.title}
+      </h1>
+      <p class="text-[17.5px] leading-[1.75] text-[var(--text-secondary)]">
+        {copy.lead}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a
+          href="https://github.com/Furina-he"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-luminous rounded-lg px-5 py-2.5 text-[14px] no-underline"
+        >
+          <Icons name="github" class="h-4 w-4" />
+          <span>{copy.openGithub}</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+        </a>
+        <a
+          href={`/${lang}/writing/`}
+          class="btn-obsidian rounded-lg px-5 py-2.5 text-[14px] no-underline"
+        >
+          <span>{uiCopy[lang].nav.writing}</span>
+          <Icons name="arrow-right" class="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Engineering Principles (Editorial Hairline Rows) -->
+    <section class="mt-16">
+      <h2 class="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
+        {copy.philosophyHeading}
+      </h2>
+      <div class="mt-8 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+        {copy.philosophy.map((item) => (
+          <div class="grid gap-3 py-7 md:grid-cols-[260px_1fr] md:gap-8">
+            <h3 class="text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              {item.title}
+            </h3>
+            <p class="max-w-[64ch] text-[15px] leading-[1.76] text-[var(--text-secondary)]">
+              {item.body}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Core Capabilities Matrix -->
+    <section class="mt-20 border-t border-[var(--border-subtle)] pt-16">
+      <div class="max-w-2xl space-y-2.5">
+        <h2 class="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
+          {capCopy.heading}
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-secondary)]">{capCopy.sub}</p>
+      </div>
+
+      <div class="mt-8 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+        {capCopy.items.map((item) => (
+          <div class="grid gap-4 py-7 md:grid-cols-[260px_1fr] md:gap-8">
+            <div class="space-y-2">
+              <h3 class="text-[17px] font-semibold text-[var(--text-primary)]">{item.title}</h3>
+              <a
+                href={`/${lang}/projects/${item.proofSlug}/`}
+                class="inline-flex items-center gap-1 text-[13px] text-[var(--text-secondary)] no-underline hover:text-[var(--text-primary)]"
+              >
+                <span>{capCopy.provenBy} {item.proofName}</span>
+                <Icons name="arrow-right" class="h-3 w-3" />
+              </a>
+            </div>
+            <div class="space-y-3.5">
+              <p class="max-w-[64ch] text-[15px] leading-[1.75] text-[var(--text-prose)]">{item.description}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {item.stack.map((tech) => (
+                  <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text-strong)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Live Product Matrix (Clean Tabular Index, zero version badges) -->
+    <section class="mt-20 border-t border-[var(--border-subtle)] pt-16">
+      <div class="max-w-2xl space-y-2.5">
+        <h2 class="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
+          {copy.portalsHeading}
+        </h2>
+        <p class="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+          {copy.portalsNote}
+        </p>
+      </div>
+
+      <div class="mt-8 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+        {FLAGSHIP_PROJECTS.map((project) => (
+          <div class="grid gap-3 py-6 md:grid-cols-[170px_1fr_auto] md:items-center md:gap-8">
+            <div class="flex items-center gap-2.5">
+              <span
+                class="h-2 w-2 rounded-full"
+                style={`background-color: ${project.accentVar};`}
+                aria-hidden="true"
+              />
+              <span class="text-[16px] font-semibold text-[var(--text-primary)]">{project.name}</span>
+            </div>
+
+            <p class="text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+              {project.tagline[lang]}
+            </p>
+
+            <div class="flex items-center gap-4 font-mono text-[12.5px]">
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[var(--text-strong)] no-underline hover:text-[var(--text-primary)]"
+              >
+                <span>{project.liveDomain}</span>
+                <Icons name="arrow-up-right" class="h-3 w-3" />
+              </a>
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--text-muted)] no-underline hover:text-[var(--text-primary)]"
+              >
+                GitHub
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>

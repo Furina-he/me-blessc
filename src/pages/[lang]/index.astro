@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroStage from '../../components/HeroStage.astro';
+import FlagshipChapters from '../../components/FlagshipChapters.astro';
+import Icons from '../../components/Icons.astro';
+import { LANGUAGES, uiCopy, type Lang } from '../../data/i18n';
+import { getProjectBySlug } from '../../data/projects';
+
+export function getStaticPaths() {
+  return LANGUAGES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = uiCopy[lang];
+
+const posts = (await getCollection('writing', (entry) => entry.data.lang === lang)).sort((a, b) =>
+  b.data.publishedAt.localeCompare(a.data.publishedAt)
+);
+---
+
+<BaseLayout lang={lang}>
+  <!-- First Viewport: High-Whitespace Statement + Complete Interactive Flagship Stage -->
+  <section class="mx-auto max-w-[1140px] px-5 pt-10 pb-4 sm:px-8 sm:pt-14">
+    <div class="mx-auto max-w-[920px] text-center">
+      <h1 class="text-balance text-[32px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[46px] lg:text-[52px]">
+        {copy.hero.headline}
+      </h1>
+      <p class="mx-auto mt-4 max-w-[730px] text-pretty text-[15px] leading-[1.7] text-[var(--text-secondary)] sm:text-[16.5px]">
+        {copy.hero.lead}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="#flagships" class="btn-luminous rounded-lg px-5 py-2.5 text-[14px] no-underline">
+          <span>{copy.hero.primaryCta}</span>
+          <Icons name="arrow-right" class="h-4 w-4" />
+        </a>
+        <a
+          href="https://github.com/Furina-he"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-obsidian rounded-lg px-5 py-2.5 text-[14px] no-underline"
+        >
+          <Icons name="github" class="h-4 w-4" />
+          <span>{copy.hero.secondaryCta}</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+        </a>
+      </div>
+    </div>
+
+    <HeroStage lang={lang} />
+  </section>
+
+  <!-- Flagship Editorial Chapters -->
+  <FlagshipChapters lang={lang} />
+
+  <!-- Engineering Depth & Proven Capabilities (Editorial Hairline Ledger) -->
+  <section class="mx-auto max-w-[1140px] px-5 pt-28 sm:px-8 sm:pt-36">
+    <div class="max-w-2xl space-y-3.5">
+      <h2 class="text-[28px] font-semibold leading-[1.18] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[36px]">
+        {copy.capabilities.heading}
+      </h2>
+      <p class="text-[16px] leading-relaxed text-[var(--text-secondary)]">
+        {copy.capabilities.sub}
+      </p>
+    </div>
+
+    <div class="mt-12 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+      {copy.capabilities.items.map((item) => {
+        const proofProject = getProjectBySlug(item.proofSlug);
+        return (
+          <div class="grid gap-5 py-8 lg:grid-cols-[320px_1fr_auto] lg:items-start lg:gap-10">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="h-2 w-2 shrink-0 rounded-full"
+                  style={`background-color: ${proofProject?.accentVar ?? 'var(--accent-cloudlink)'};`}
+                  aria-hidden="true"
+                />
+                <h3 class="text-[18px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  {item.title}
+                </h3>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pl-4.5">
+                {item.stack.map((tech) => (
+                  <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11.5px] text-[var(--text-strong)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <p class="max-w-[60ch] text-[15px] leading-[1.75] text-[var(--text-secondary)]">
+              {item.description}
+            </p>
+
+            <a
+              href={`/${lang}/projects/${item.proofSlug}/`}
+              class="group inline-flex items-center gap-1.5 pt-0.5 text-[13.5px] font-medium text-[var(--text-primary)] no-underline transition-colors lg:justify-end"
+            >
+              <span class="text-[var(--text-muted)]">{copy.capabilities.provenBy}</span>
+              <span>{item.proofName}</span>
+              <Icons name="arrow-right" class="h-3.5 w-3.5 text-[var(--text-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Engineering Notes / Bilingual MDX Writing -->
+  <section class="mx-auto max-w-[1140px] px-5 pt-28 sm:px-8 sm:pt-36">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div class="max-w-2xl space-y-3.5">
+        <h2 class="text-[28px] font-semibold leading-[1.18] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[36px]">
+          {copy.writing.heading}
+        </h2>
+        <p class="text-[16px] leading-relaxed text-[var(--text-secondary)]">
+          {copy.writing.sub}
+        </p>
+      </div>
+      <a
+        href={`/${lang}/writing/`}
+        class="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--text-strong)] no-underline transition-colors hover:text-[var(--text-primary)]"
+      >
+        <span>{copy.writing.viewAll}</span>
+        <Icons name="arrow-right" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+      </a>
+    </div>
+
+    <div class="mt-10 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+      {posts.map((post) => {
+        const proj = getProjectBySlug(post.data.projectSlug);
+        return (
+          <a
+            href={`/${lang}/writing/${post.data.slugKey}/`}
+            class="row-interactive group grid gap-3 py-7 no-underline sm:grid-cols-[150px_1fr_auto] sm:items-baseline sm:gap-8 sm:px-4"
+          >
+            <div class="flex items-center gap-2.5 font-mono text-[12.5px] text-[var(--text-muted)] tabular">
+              <span
+                class="h-1.5 w-1.5 rounded-full"
+                style={`background-color: ${proj?.accentVar ?? 'var(--accent-cloudlink)'};`}
+                aria-hidden="true"
+              />
+              <time datetime={post.data.publishedAt}>{post.data.publishedAt}</time>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-[18px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+                {post.data.title}
+              </h3>
+              <p class="max-w-2xl text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+                {post.data.description}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)] sm:justify-end">
+              <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[12px] text-[var(--text-strong)]">
+                {post.data.projectLabel}
+              </span>
+              <span class="tabular">
+                {post.data.readingMinutes} {copy.writing.minRead}
+              </span>
+              <Icons name="arrow-right" class="hidden h-4 w-4 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[var(--text-primary)] sm:inline" />
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

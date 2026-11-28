@@ -1,0 +1,62 @@
+---
+title: "为什么我用 Rust 与一次性桌面审批，给 23 款 AI Agent 加上基础设施护栏"
+description: "拆解 CloudLink 的核心取舍：如何把零散的 SSH 与云 CLI 编译成零密钥 Skill，在 Windows 与 WSL2 上安全同步，并用本地一次性审批挡住高危命令。"
+lang: "zh"
+slugKey: "cloudlink-guardrails"
+publishedAt: "2026-11-24"
+readingMinutes: 6
+projectSlug: "cloudlink"
+projectLabel: "CloudLink"
+tags: ["Rust", "Tauri", "AI-Agents", "Security"]
+---
+
+当本地同时跑着 Claude Code、Codex、Cursor、Antigravity 等多款 AI Coding Agent，并且它们都需要接触真实的 Linux 服务器与云平台 CLI（Cloudflare、Vercel、Oracle Cloud、GitHub）时，开发者很快会遇到三个重复出现的工程问题：
+
+1. **上下文反复重建**：换一个 Agent 或开一个新会话，就要重新口述 SSH 别名、Docker 路径、反代域名和仓库与云资源的对应关系。
+2. **高危命令零缓冲**：一旦赋予 Agent Shell 与云 CLI 权限，一条幻觉生成的 `docker compose down -v`、`cf` 删除命令或 `cat .env`，就可能直接破坏线上服务或把密钥打印进模型上下文。
+3. **运维记忆无法共享**：Claude Code 排查半小时总结出的日志轮转路径和部署注意事项，切到另一个 Agent 时彻底失忆。
+
+CloudLink 的目标并不是再造一个 SSH 终端或伪装成操作系统级沙箱，而是把上述三个问题收束为一个**本地优先的上下文编译器、跨 Agent Skill 分发器与实时命令护栏**。
+
+## 零密钥编译：把拓扑交给 Agent，把凭据留给本机
+
+Agent 要正确排查问题，真正需要知道的是“哪台主机跑着哪些服务、哪个域名指向哪台节点、对应的只读与变更入口怎么调”，而不是密码、私钥正文或 API Token。
+
+CloudLink 在接入阶段只做只读探测（识别 OpenSSH 别名、Docker 容器、systemd、1Panel/Baota 与云平台动态资源），随后将结果编译为结构化的 `cloudlink-servers` Skill（`SKILL.md` + `references/*.md`）：
+
+- 凭据始终停留在系统 OpenSSH 配置与官方 CLI 的本地登录态中；
+- 编译产物只写入稳定资源 ID、只读探测事实与 `cloudlink-guard` 执行入口；
+- 对 Cloudflare、Vercel、Oracle Cloud 和 GitHub 默认采用“账号/Owner 动态跟随 + 稳定 ID 排除”，避免每次新建站点或仓库都要重新手工登记。
+
+## 为什么执行通道必须独立为 `cloudlink-guard`
+
+如果只在 Prompt 里叮嘱“不要删库、不要读 `.env`”，在长上下文和复杂多步任务里并不可靠。因此 CloudLink 把策略检查下沉到随桌面端打包的独立 Rust sidecar——`cloudlink-guard`（在 Claude Code 中还会自动挂接 `PreToolUse` Bash Hook）。
+
+每个资源独立配置运行模式，所有新建资源默认落在更保守的 **Confirm Changes**：
+
+| 操作级别 | 典型命令示例 | `Confirm Changes` | `Auto-Ops` |
+| :--- | :--- | :--- | :--- |
+| 只读查询 | `df -h`、`docker ps`、`nginx -t`、`cf zones list` | 自动放行 | 自动放行 |
+| 常规变更 | `nginx -s reload`、`docker compose up -d`、`cf dns create` | 桌面一次审批 | 自动放行 |
+| 高危动作 | 数据/卷删除、防火墙、SSH/`sshd` 配置、重启、`curl \| sh` | 桌面一次审批 | 桌面一次审批 |
+| 硬红线 | 读取 `.env`/`*.pem`/`id_*`、`docker inspect` 环境变量、删仓、默认分支强推 | 强制拒绝 | 强制拒绝 |
+
+需要审批的命令会暂停在桌面端活动页，签发一张 **5 分钟过期、至多消费一次**的审批票据；用户点击“允许一次”后，runner 会在真正拉起子进程前重新核验路由和策略版本号，杜绝过期或篡改后的重放。
+
+## 跨 23 款 Agent 分发时，最容易踩的坑是文件所有权
+
+Windows 与 WSL2 共存时，不同 Agent 的全局 Skills 目录既有独立路径（如 `~/.claude/skills`、`~/.gemini/config/skills`），也有 17 款 Agent 共享的 `~/.agents/skills`。
+
+如果粗暴覆盖目录，很容易误删用户自己写的 Skill，或者让某款 Agent 越权看到未授权的服务器。CloudLink 为此定了三条硬规则：
+
+- **显式交集原则**：共享真实目录只发布该目录下已启用 Agent 的权限交集，开启一个 Agent 绝不静默联动另一个；
+- **所有权与重解析点校验**：写入或清理前校验 `.cloudlink.json` 归属、符号链接与 Windows reparse point；
+- **接管留痕可撤销**：遇到手工目录冲突先备份再接管，支持一键撤回。
+
+## 跨 Agent 运维记忆与诚实边界
+
+为了打破多 Agent 间的经验孤岛，任何授权 Agent 都可以将稳定的运维发现追加到 `~/.cloudlink/inbox/<resource>.md`。但笔记绝不自动生效——CloudLink 先通过基于 gitleaks 规则的密钥扫描与 Prompt Injection 模式检查，再交由开发者在活动页人工确认并入，通过后立刻重新编译并同步给所有已授权 Agent。
+
+> 开发者工具的信任来自清楚说出“我保护什么”和“我保护不了什么”。
+
+在 [CloudLink 文档](https://github.com/Furina-he/cloudlink) 中，我把边界写得很直白：它不是 OS 沙箱，也无法替你回滚已经落在远端主机上的副作用，更不能替代远端最小权限账户与 IAM 隔离；完全退出程序后实时检查会停止（过期票据绝不自动通过）。正因为不夸大能力边界，桌面护栏才真正能放心放进日常运维链路里。

@@ -1,0 +1,285 @@
+---
+import { FLAGSHIP_PROJECTS } from '../data/projects';
+import { uiCopy, type Lang } from '../data/i18n';
+import Icons from './Icons.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const stageCopy = uiCopy[lang].stage;
+const heroCopy = uiCopy[lang].hero;
+---
+
+<section
+  id="hero-stage"
+  class="stage-spotlight relative mx-auto mt-8 max-w-[1060px] sm:mt-9"
+  aria-label={lang === 'zh' ? '旗舰产品实时展台' : 'Flagship Interactive Showcase'}
+>
+  <!-- True crossfading per-project ambient spotlight layers -->
+  {FLAGSHIP_PROJECTS.map((project, idx) => (
+    <div
+      class={`stage-glow-layer stage-glow-${project.slug}`}
+      data-stage-glow={project.slug}
+      data-glow-active={idx === 0 ? 'true' : 'false'}
+      aria-hidden="true"
+    />
+  ))}
+
+  <div class="obsidian-frame relative z-10 overflow-hidden rounded-[18px]">
+    <!-- Top Segmented Switcher Rail (single balanced row on mobile & desktop, zero version badges) -->
+    <div class="surface-chrome flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-3 py-2.5 sm:px-5 sm:py-3">
+      <div
+        role="tablist"
+        aria-label={lang === 'zh' ? '选择旗舰项目' : 'Select flagship project'}
+        class="grid w-full shrink-0 grid-cols-3 gap-1 sm:inline-flex sm:w-auto sm:items-center sm:gap-1.5"
+      >
+        {FLAGSHIP_PROJECTS.map((project, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`stage-tab-${project.slug}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`stage-panel-${project.slug}`}
+            data-stage-tab={project.slug}
+            class={`group inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-200 sm:justify-start sm:gap-2 sm:px-3.5 sm:text-[13.5px] ${
+              idx === 0 ? 'tab-active' : 'tab-idle'
+            }`}
+          >
+            <span
+              class="h-2 w-2 shrink-0 rounded-full"
+              style={`background-color: ${project.accentVar};`}
+              aria-hidden="true"
+            />
+            <span class="truncate">{project.name}</span>
+          </button>
+        ))}
+      </div>
+
+      <p class="hidden text-[12.5px] text-[var(--text-muted)] lg:block">
+        {heroCopy.stageHint}
+      </p>
+    </div>
+
+    <!-- Orchestrated Crossfading Project Plates (single clean bezel, dual light/dark native media) -->
+    <div class="stage-stack surface-media relative">
+      {FLAGSHIP_PROJECTS.map((project, idx) => (
+        <div
+          id={`stage-panel-${project.slug}`}
+          role="tabpanel"
+          aria-labelledby={`stage-tab-${project.slug}`}
+          aria-hidden={idx !== 0 ? 'true' : 'false'}
+          data-stage-panel={project.slug}
+          data-active={idx === 0 ? 'true' : 'false'}
+          inert={idx !== 0 ? true : undefined}
+          class="stage-panel flex flex-col justify-between"
+        >
+          <div class="surface-media flex h-[240px] items-center justify-center overflow-hidden px-3 py-3 sm:h-[325px] sm:px-5 sm:py-3.5 lg:h-[340px]">
+            {project.slug === 'cloudlink' ? (
+              <div class="grid h-full min-h-0 w-full max-w-[980px] grid-cols-1 gap-3 overflow-hidden sm:grid-cols-2">
+                <div class="flex min-h-0 items-center justify-center overflow-hidden">
+                  <img
+                    src="/media/cloudlink/resources-dark.png"
+                    alt={project.heroMedia.alt[lang]}
+                    width="2112"
+                    height="1520"
+                    loading="eager"
+                    class="media-dark max-h-full max-w-full rounded-[8px] object-contain"
+                  />
+                  <img
+                    src="/media/cloudlink/resources-light.png"
+                    alt={project.heroMedia.alt[lang]}
+                    width="2112"
+                    height="1520"
+                    loading="eager"
+                    class="media-light max-h-full max-w-full rounded-[8px] border border-[var(--border-subtle)] object-contain"
+                  />
+                </div>
+                <div class="hidden min-h-0 items-center justify-center overflow-hidden sm:flex">
+                  <img
+                    src="/media/cloudlink/activity-dark.png"
+                    alt={lang === 'zh' ? 'CloudLink 实时命令审批与操作审计界面' : 'CloudLink Live Approvals and activity interface'}
+                    width="2112"
+                    height="1520"
+                    loading="eager"
+                    class="media-dark max-h-full max-w-full rounded-[8px] object-contain"
+                  />
+                  <img
+                    src="/media/cloudlink/activity-light.png"
+                    alt={lang === 'zh' ? 'CloudLink 实时命令审批与操作审计界面' : 'CloudLink Live Approvals and activity interface'}
+                    width="2112"
+                    height="1520"
+                    loading="eager"
+                    class="media-light max-h-full max-w-full rounded-[8px] border border-[var(--border-subtle)] object-contain"
+                  />
+                </div>
+              </div>
+            ) : project.slug === 'gitskins' ? (
+              <div class="flex h-full min-h-0 w-full max-w-[960px] flex-col justify-center gap-2.5 overflow-hidden">
+                <div class="flex min-h-0 flex-[1.2] items-center justify-center overflow-hidden">
+                  <img
+                    src="/media/gitskins/repo-hero-dark.svg"
+                    alt={project.heroMedia.alt[lang]}
+                    width="1200"
+                    height="360"
+                    loading="eager"
+                    class="media-dark max-h-full max-w-full object-contain"
+                  />
+                  <img
+                    src="/media/gitskins/repo-hero-light.svg"
+                    alt={project.heroMedia.alt[lang]}
+                    width="1200"
+                    height="360"
+                    loading="eager"
+                    class="media-light max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <div class="hidden min-h-0 flex-1 grid-cols-2 gap-3 overflow-hidden sm:grid">
+                  <div class="flex min-h-0 items-center justify-center overflow-hidden">
+                    <img
+                      src="/media/gitskins/swiss-bauhaus-dark.svg"
+                      alt="GitSkins Swiss-Bauhaus Pixel Poster skin"
+                      width="600"
+                      height="240"
+                      loading="eager"
+                      class="media-dark max-h-full max-w-full object-contain"
+                    />
+                    <img
+                      src="/media/gitskins/swiss-bauhaus-light.svg"
+                      alt="GitSkins Swiss-Bauhaus Pixel Poster skin"
+                      width="600"
+                      height="240"
+                      loading="eager"
+                      class="media-light max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <div class="flex min-h-0 items-center justify-center overflow-hidden">
+                    <img
+                      src="/media/gitskins/blueprint-cad-dark.svg"
+                      alt="GitSkins Architectural Blueprint CAD skin"
+                      width="600"
+                      height="240"
+                      loading="eager"
+                      class="media-dark max-h-full max-w-full object-contain"
+                    />
+                    <img
+                      src="/media/gitskins/blueprint-cad-light.svg"
+                      alt="GitSkins Architectural Blueprint CAD skin"
+                      width="600"
+                      height="240"
+                      loading="eager"
+                      class="media-light max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div class="flex h-full min-h-0 w-full items-center justify-center overflow-hidden">
+                <img
+                  src={project.heroMedia.src}
+                  alt={project.heroMedia.alt[lang]}
+                  width="960"
+                  height="540"
+                  loading="eager"
+                  class="openpet-tone max-h-full max-w-full rounded-[10px] border border-[var(--border-subtle)] object-contain shadow-[0_14px_38px_-16px_rgba(0,0,0,0.45)]"
+                />
+              </div>
+            )}
+          </div>
+
+          <!-- Quiet Metadata & Direct Actions Bar -->
+          <div class="flex flex-col gap-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-2xl space-y-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  {project.name}
+                </h2>
+                <span class="font-mono text-[12px] text-[var(--text-secondary)]">
+                  {project.stack.slice(0, 4).join(' · ')}
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-[12px] text-[var(--text-secondary)] tabular">
+                  <Icons name="star" class="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                  {project.stars}
+                </span>
+                <span class="font-mono text-[12px] text-[var(--text-muted)]">{project.license}</span>
+              </div>
+              <p class="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+                {project.tagline[lang]}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-luminous rounded-lg px-4 py-2 text-[13.5px] no-underline"
+              >
+                <span>{stageCopy.openLive}</span>
+                <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={`/${lang}/projects/${project.slug}/`}
+                class="btn-obsidian rounded-lg px-4 py-2 text-[13.5px] no-underline"
+              >
+                <span>{stageCopy.caseStudy}</span>
+                <Icons name="arrow-right" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const stage = document.getElementById('hero-stage');
+  if (stage) {
+    const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-stage-tab]'));
+    const panels = Array.from(stage.querySelectorAll<HTMLElement>('[data-stage-panel]'));
+    const glows = Array.from(stage.querySelectorAll<HTMLElement>('[data-stage-glow]'));
+
+    const activate = (slug: string) => {
+      tabs.forEach((btn) => {
+        const isCurrent = btn.dataset.stageTab === slug;
+        btn.setAttribute('aria-selected', String(isCurrent));
+        btn.classList.toggle('tab-active', isCurrent);
+        btn.classList.toggle('tab-idle', !isCurrent);
+      });
+
+      glows.forEach((glow) => {
+        glow.dataset.glowActive = String(glow.dataset.stageGlow === slug);
+      });
+
+      panels.forEach((panel) => {
+        const match = panel.dataset.stagePanel === slug;
+        panel.dataset.active = String(match);
+        panel.setAttribute('aria-hidden', String(!match));
+        if (match) {
+          panel.removeAttribute('inert');
+        } else {
+          panel.setAttribute('inert', '');
+        }
+      });
+    };
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.stageTab;
+        if (slug) activate(slug);
+      });
+      btn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const dir = event.key === 'ArrowRight' ? 1 : -1;
+          const next = tabs[(idx + dir + tabs.length) % tabs.length];
+          next.focus();
+          const slug = next.dataset.stageTab;
+          if (slug) activate(slug);
+        }
+      });
+    });
+  }
+</script>

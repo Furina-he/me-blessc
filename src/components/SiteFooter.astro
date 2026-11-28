@@ -1,0 +1,103 @@
+---
+import { uiCopy, type Lang } from '../data/i18n';
+import { FLAGSHIP_PROJECTS } from '../data/projects';
+import Icons from './Icons.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = uiCopy[lang];
+---
+
+<footer
+  class="mt-28 border-t border-[var(--border-subtle)]"
+  style="background-color: var(--bg-footer);"
+>
+  <div class="mx-auto max-w-[1140px] px-5 py-16 sm:px-8">
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_0.8fr]">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+          <span class="flex h-6 w-6 items-center justify-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)]">
+            <svg viewBox="0 0 20 20" fill="none" class="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M5.5 4.5H14.5V6.75H8V9.25H13.25V11.4H8V15.5H5.5V4.5Z" fill="currentColor" />
+              <circle cx="13.75" cy="14.25" r="1.45" style="fill: var(--accent-cloudlink);" />
+            </svg>
+          </span>
+          <span>Furina-he / NeverGiveUp</span>
+        </div>
+        <p class="max-w-md text-[14px] leading-relaxed text-[var(--text-secondary)]">
+          {copy.footer.statement}
+        </p>
+        <p class="text-[13px] text-[var(--text-muted)]">
+          {copy.footer.allMit}
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-[13px] font-medium text-[var(--text-primary)]">{copy.footer.portals}</h2>
+        <ul class="space-y-2.5 text-[14px]">
+          {FLAGSHIP_PROJECTS.map((project) => (
+            <li>
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group inline-flex items-center gap-1.5 text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]"
+              >
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  style={`background-color: ${project.accentVar};`}
+                  aria-hidden="true"
+                />
+                <span>{project.name}</span>
+                <span class="font-mono text-[12px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]">
+                  {project.liveDomain}
+                </span>
+                <Icons name="arrow-up-right" class="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--text-primary)]" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-[13px] font-medium text-[var(--text-primary)]">{copy.footer.navigation}</h2>
+        <ul class="space-y-2.5 text-[14px]">
+          <li>
+            <a href={`/${lang}/`} class="text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]">
+              {copy.nav.projects}
+            </a>
+          </li>
+          <li>
+            <a href={`/${lang}/writing/`} class="text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]">
+              {copy.nav.writing}
+            </a>
+          </li>
+          <li>
+            <a href={`/${lang}/about/`} class="text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]">
+              {copy.nav.about}
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/Furina-he"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]"
+            >
+              <span>GitHub @Furina-he</span>
+              <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-[12.5px] text-[var(--text-muted)] sm:flex-row sm:items-center">
+      <span class="font-mono">me.blessc.com</span>
+      <span>© 2026 Furina-he (NeverGiveUp) · MIT Open Source</span>
+    </div>
+  </div>
+</footer>

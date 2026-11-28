@@ -1,0 +1,205 @@
+---
+import { uiCopy, switchLangPath, type Lang } from '../data/i18n';
+import Icons from './Icons.astro';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const copy = uiCopy[lang].nav;
+
+const zhPath = switchLangPath(currentPath, 'zh');
+const enPath = switchLangPath(currentPath, 'en');
+
+const isProjectsActive = currentPath.includes('/projects/') || currentPath === `/${lang}/` || currentPath === `/${lang}`;
+const isWritingActive = currentPath.includes('/writing');
+const isAboutActive = currentPath.includes('/about');
+---
+
+<header
+  class="sticky top-0 z-40 h-16 border-b border-[var(--border-subtle)] backdrop-blur-md"
+  style="background-color: var(--bg-header);"
+>
+  <div class="mx-auto flex h-full max-w-[1140px] items-center justify-between px-5 sm:px-8">
+    <a
+      href={`/${lang}/`}
+      class="group inline-flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.02em] text-[var(--text-primary)] no-underline"
+    >
+      <span
+        class="flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] transition-colors duration-200"
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+          <path d="M5.5 4.5H14.5V6.75H8V9.25H13.25V11.4H8V15.5H5.5V4.5Z" fill="currentColor" />
+          <circle cx="13.75" cy="14.25" r="1.45" style="fill: var(--accent-cloudlink);" />
+        </svg>
+      </span>
+      <span>Furina-he</span>
+      <span class="hidden font-mono text-[12px] text-[var(--text-muted)] sm:inline">/ NeverGiveUp</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-7 md:flex">
+      <a
+        href={`/${lang}/#flagships`}
+        class={`text-[14px] no-underline transition-colors duration-200 ${
+          isProjectsActive
+            ? 'font-medium text-[var(--text-primary)]'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {copy.projects}
+      </a>
+      <a
+        href={`/${lang}/writing/`}
+        class={`text-[14px] no-underline transition-colors duration-200 ${
+          isWritingActive
+            ? 'font-medium text-[var(--text-primary)]'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {copy.writing}
+      </a>
+      <a
+        href={`/${lang}/about/`}
+        class={`text-[14px] no-underline transition-colors duration-200 ${
+          isAboutActive
+            ? 'font-medium text-[var(--text-primary)]'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {copy.about}
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <a
+        href="https://github.com/Furina-he"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-[13px] text-[var(--text-strong)] no-underline transition-colors duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+        aria-label="GitHub @Furina-he"
+      >
+        <Icons name="github" class="h-3.5 w-3.5" />
+        <span class="hidden sm:inline">{copy.github}</span>
+      </a>
+
+      <!-- Dark / Light Theme Switcher -->
+      <button
+        type="button"
+        id="theme-toggle"
+        aria-label={copy.themeToggle}
+        title={copy.themeToggle}
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-strong)] transition-colors duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)]"
+      >
+        <span class="media-dark"><Icons name="sun" class="h-3.5 w-3.5" /></span>
+        <span class="media-light"><Icons name="moon" class="h-3.5 w-3.5" /></span>
+      </button>
+
+      <div
+        role="group"
+        aria-label={copy.languageLabel}
+        class="inline-flex h-8 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-chrome)] p-0.5 text-[12px]"
+      >
+        <a
+          href={zhPath}
+          data-lang-switch="zh"
+          class={`rounded-[6px] px-2.5 py-1 font-medium no-underline transition-colors duration-200 ${
+            lang === 'zh' ? 'tab-active' : 'tab-idle'
+          }`}
+        >
+          中文
+        </a>
+        <a
+          href={enPath}
+          data-lang-switch="en"
+          class={`rounded-[6px] px-2.5 py-1 font-medium no-underline transition-colors duration-200 ${
+            lang === 'en' ? 'tab-active' : 'tab-idle'
+          }`}
+        >
+          EN
+        </a>
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-strong)] transition-colors hover:bg-[var(--bg-subtle-hover)] hover:text-[var(--text-primary)] md:hidden"
+      >
+        <span data-icon-open><Icons name="menu" class="h-4 w-4" /></span>
+        <span data-icon-close class="hidden"><Icons name="close" class="h-4 w-4" /></span>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav-drawer"
+    hidden
+    class="border-b border-[var(--border-subtle)] px-5 py-4 backdrop-blur-xl md:hidden"
+    style="background-color: var(--bg-drawer);"
+  >
+    <nav aria-label="Mobile Primary" class="flex flex-col gap-3 text-[15px]">
+      <a href={`/${lang}/#flagships`} class="py-1.5 text-[var(--text-strong)] no-underline hover:text-[var(--text-primary)]">
+        {copy.projects}
+      </a>
+      <a href={`/${lang}/writing/`} class="py-1.5 text-[var(--text-strong)] no-underline hover:text-[var(--text-primary)]">
+        {copy.writing}
+      </a>
+      <a href={`/${lang}/about/`} class="py-1.5 text-[var(--text-strong)] no-underline hover:text-[var(--text-primary)]">
+        {copy.about}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', next === 'light' ? '#FAFAFA' : '#08090B');
+      try {
+        localStorage.setItem('me-blessc-theme', next);
+      } catch {}
+    });
+  }
+
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (toggleBtn && drawer) {
+    const openIcon = toggleBtn.querySelector('[data-icon-open]');
+    const closeIcon = toggleBtn.querySelector('[data-icon-close]');
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!expanded));
+      drawer.hidden = expanded;
+      openIcon?.classList.toggle('hidden', !expanded);
+      closeIcon?.classList.toggle('hidden', expanded);
+    });
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        drawer.hidden = true;
+        openIcon?.classList.remove('hidden');
+        closeIcon?.classList.add('hidden');
+      });
+    });
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const target = el.dataset.langSwitch;
+      if (target) {
+        try {
+          localStorage.setItem('me-blessc-lang', target);
+        } catch {}
+      }
+    });
+  });
+</script>
