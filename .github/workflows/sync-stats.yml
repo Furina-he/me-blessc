@@ -2,11 +2,15 @@ name: Sync GitHub Stats
 
 on:
   schedule:
-    - cron: '17 2 * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-github-stats
+  cancel-in-progress: false
 
 jobs:
   sync:
